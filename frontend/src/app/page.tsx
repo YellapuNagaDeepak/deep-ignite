@@ -9,6 +9,7 @@ import PlateVisual from "../components/PlateVisual";
 import PerformanceChart from "../components/PerformanceChart";
 
 import { api, errorMessage, getToken } from "../lib/api";
+import { FIRST_LEVEL, levelLabel } from "../lib/levels";
 import styles from "../styles/dashboard.module.css";
 
 import {
@@ -159,7 +160,7 @@ export default function Dashboard() {
 
   <span className={styles.statSubtitle}>
     <span className={styles.orangeText}>
-      {scoreInfo?.level ?? "Novice"}
+      {levelLabel(scoreInfo?.level ?? FIRST_LEVEL)}
     </span>{" "}
     Athlete
   </span>
@@ -276,7 +277,7 @@ export default function Dashboard() {
       <h3>🔥 Current Rank</h3>
 
       <h1>
-        {scoreInfo?.level ?? "Novice"}
+        {levelLabel(scoreInfo?.level ?? FIRST_LEVEL)}
       </h1>
 
       <p>

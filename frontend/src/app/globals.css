@@ -28,7 +28,7 @@ html, body {
   color: var(--foreground);
   font-family: var(--font-ibm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip; /* hidden would break position: sticky */
 }
 
 h1, h2, h3, h4, h5, h6, .display-font {

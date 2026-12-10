@@ -1,0 +1,192 @@
+.library {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.25rem;
+}
+
+.intro {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  margin-top: 4px;
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.groupButton {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--foreground);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.groupButton:hover {
+  border-color: var(--iron-orange);
+}
+
+.groupButton[aria-pressed="true"] {
+  background-color: var(--iron-orange);
+  border-color: var(--iron-orange);
+  color: var(--text-bright);
+}
+
+.groupButton:focus-visible,
+.selectButton:focus-visible,
+.howTo summary:focus-visible {
+  outline: 2px solid var(--chalk-yellow);
+  outline-offset: 2px;
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background-color: var(--background);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.selectedCard {
+  border-color: var(--iron-orange);
+}
+
+.demo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background-color: var(--input-bg);
+}
+
+.demo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo .endPosition {
+  position: absolute;
+  inset: 0;
+  animation: movement 2.8s ease-in-out infinite;
+}
+
+@keyframes movement {
+  0%, 35% { opacity: 0; }
+  50%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Without motion, show the start and end positions side by side */
+@media (prefers-reduced-motion: reduce) {
+  .demo {
+    display: flex;
+  }
+
+  .demo img {
+    width: 50%;
+  }
+
+  .demo .endPosition {
+    position: static;
+    animation: none;
+  }
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+}
+
+.name {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.target {
+  color: var(--chalk-yellow);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.equipment {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.howTo {
+  margin: 6px 0 10px;
+  font-size: 0.875rem;
+}
+
+.howTo summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.howTo ol {
+  padding: 6px 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.selectButton {
+  margin-top: auto;
+  background-color: transparent;
+  border: 1px solid var(--iron-orange);
+  color: var(--text-bright);
+  padding: 9px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.selectButton:hover,
+.selectButton[aria-pressed="true"] {
+  background-color: var(--iron-orange);
+}
+
+@media (max-width: 600px) {
+  .library {
+    padding: 16px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .body {
+    padding: 10px;
+  }
+}

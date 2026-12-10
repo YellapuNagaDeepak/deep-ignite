@@ -12,7 +12,7 @@ from app.main import app
 from app.routers import auth as auth_router
 from app.services import ai_client, email_client
 from app.static_site import StaticSite
-from app.services.diet_calculator import calculate_macros
+from app.services.diet_calculator import calculate_macros, generate_meal_plan
 
 @pytest.fixture(name="session")
 def session_fixture():
@@ -265,8 +265,18 @@ def test_diet_plan_respects_vegetarian_preference(client: TestClient):
     client.put("/api/auth/profile", json={"dietary_preferences": "vegetarian"}, headers=headers)
     for goal in ("bulk", "cut", "maintain"):
         plan = client.post("/api/dietician/plan", json={**PLAN, "goal": goal}, headers=headers).json()
-        foods = " ".join(sum(plan["meal_plan"].values(), [])).lower()
-        assert not any(f in foods for f in ("chicken", "fish", "beef", "salmon", "egg "))
+        foods = " ".join(i["name"] for items in plan["meal_plan"].values() for i in items).lower()
+        assert not any(f in foods for f in ("chicken", "fish", "beef", "salmon", "egg"))
+
+@pytest.mark.parametrize("preference", [None, "vegetarian", "keto"])
+@pytest.mark.parametrize("goal", ["bulk", "cut", "maintain"])
+@pytest.mark.parametrize("weight, calories", [(50, 1500), (75, 2300), (95, 3000)])
+def test_meal_portions_match_targets(preference, goal, weight, calories):
+    targets = calculate_macros(calories, weight, preference)
+    meals, totals = generate_meal_plan(goal, preference, *targets)
+    assert all(item["grams"] > 0 for items in meals.values() for item in items)
+    assert totals["calories"] == pytest.approx(calories, rel=0.05)
+    assert totals["protein"] == pytest.approx(targets[0], rel=0.15)
 
 def test_macros_never_negative():
     protein, carbs, fat = calculate_macros(calories=1500, weight=150)
@@ -410,3 +420,10 @@ def test_expired_reset_link(client: TestClient, outbox, monkeypatch):
 
 def test_forgot_password_without_email_setup(client: TestClient):
     assert _forgot(client, "anyone@ironlog.test").status_code == 503
+
+
+def test_level_names():
+    from app.services.scoring import level_for_score
+
+    levels = {0: "Spark", 14.9: "Spark", 15: "Ember", 40: "Blaze", 70: "Inferno", 100: "Supernova"}
+    assert {score: level_for_score(score) for score in levels} == levels

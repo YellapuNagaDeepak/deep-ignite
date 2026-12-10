@@ -143,6 +143,19 @@ class DietPlanRequest(SQLModel):
     goal: Literal["bulk", "cut", "maintain"]
 
 
+class MealItem(SQLModel):
+    name: str
+    grams: int
+    pieces: int | None = None  # only for food counted in pieces, such as eggs
+
+
+class MealTotals(SQLModel):
+    calories: int
+    protein: int
+    carbs: int
+    fat: int
+
+
 class DietPlanResponse(SQLModel):
     bmr: float
     tdee: float
@@ -151,4 +164,5 @@ class DietPlanResponse(SQLModel):
     carbs: float
     fat: float
     water_liters: float
-    meal_plan: dict[str, list[str]]
+    meal_plan: dict[str, list[MealItem]]
+    meal_totals: MealTotals

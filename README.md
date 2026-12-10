@@ -77,8 +77,18 @@ Each set scores `reps x (weight / bodyweight) x form multiplier x 10`. Your scor
 is the average of your last 10 sets. Bodyweight defaults to 75 kg if your profile
 has none.
 
+Levels: Spark (below 15), Ember (15), Blaze (40), Inferno (70),
+Supernova (100 and above).
+
 The leaderboard includes sample athletes marked "Demo". Set
 `SHOW_DEMO_USERS=false` in `backend/.env` to remove them.
+
+## Exercise library
+
+The exercises on the Workouts page are in `frontend/src/lib/exercises.ts`. Their
+photos, in `frontend/public/exercises/`, come from
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is published
+under the Unlicense.
 
 ## Checks
 

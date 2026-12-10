@@ -102,6 +102,21 @@
   transform: translateY(-1px);
 }
 
+/* Keeps the form in view next to the exercise library */
+@media (min-width: 1024px) {
+  .stickyForm {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
 /* History Logs Panel */
 .historyCard {
   background-color: var(--card-bg);

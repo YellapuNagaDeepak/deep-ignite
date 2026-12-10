@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { api, clearToken, getToken, type UserProfile } from "../lib/api";
+import { FIRST_LEVEL, levelLabel } from "../lib/levels";
 import styles from "../styles/navigation.module.css";
 
 export default function Navigation() {
@@ -21,7 +22,7 @@ export default function Navigation() {
   const router = useRouter();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [level, setLevel] = useState("Novice");
+  const [level, setLevel] = useState(FIRST_LEVEL);
 
   useEffect(() => {
     if (!getToken()) {
@@ -136,7 +137,7 @@ export default function Navigation() {
             </div>
 
             <div className={styles.level}>
-              {level}
+              {levelLabel(level)}
             </div>
           </div>
         </Link>

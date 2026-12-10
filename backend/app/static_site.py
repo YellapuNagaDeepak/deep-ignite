@@ -1,9 +1,13 @@
+import mimetypes
 from pathlib import Path
 
 from fastapi import HTTPException
 from starlette.staticfiles import StaticFiles
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "out"
+
+# Python 3.12 does not know this type by default
+mimetypes.add_type("image/webp", ".webp")
 
 
 class StaticSite(StaticFiles):

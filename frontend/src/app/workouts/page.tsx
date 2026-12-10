@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import ExerciseLibrary from "../../components/ExerciseLibrary";
 import Navigation from "../../components/Navigation";
 import { api, errorMessage, getToken } from "../../lib/api";
+import { EXERCISES, MUSCLE_GROUPS, findExercise, type MuscleGroup } from "../../lib/exercises";
 import styles from "../../styles/workouts.module.css";
 import { Trash2, Dumbbell } from "lucide-react";
 
@@ -19,7 +21,8 @@ interface WorkoutLog {
 export default function WorkoutsPage() {
   const router = useRouter();
   const [workouts, setWorkouts] = useState<WorkoutLog[]>([]);
-  const [exercise, setExercise] = useState("Squat");
+  const [exercise, setExercise] = useState("Bench Press");
+  const [group, setGroup] = useState<MuscleGroup>("Chest");
   const [reps, setReps] = useState<number | "">("");
   const [weight, setWeight] = useState<number | "">("");
   const [formRating, setFormRating] = useState(5);
@@ -27,6 +30,10 @@ export default function WorkoutsPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const formRef = useRef<HTMLDivElement>(null);
+  const weightRef = useRef<HTMLInputElement>(null);
+  const weightHint = findExercise(exercise)?.weightHint;
 
   useEffect(() => {
     if (!getToken()) {
@@ -45,6 +52,19 @@ export default function WorkoutsPage() {
     };
     load();
   }, [router]);
+
+  const selectExercise = (name: string) => {
+    setExercise(name);
+    const selected = findExercise(name);
+    if (selected) setGroup(selected.group);
+  };
+
+  const logFromLibrary = (name: string) => {
+    selectExercise(name);
+    // On phones the form is above the library, so bring it into view
+    formRef.current?.scrollIntoView({ block: "nearest" });
+    weightRef.current?.focus({ preventScroll: true });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +128,7 @@ export default function WorkoutsPage() {
         <h1 className={styles.pageTitle}>Workout Logging</h1>
 
         {/* Form panel */}
-        <div className={styles.formCard}>
+        <div className={`${styles.formCard} ${styles.stickyForm}`} ref={formRef}>
           <h2 className={styles.cardTitle}>Log Workout Set</h2>
           {error && <div style={{ color: "#F87171", fontSize: "0.875rem", backgroundColor: "rgba(239,68,68,0.1)", padding: "10px", borderRadius: "6px" }}>{error}</div>}
 
@@ -121,15 +141,15 @@ export default function WorkoutsPage() {
                 className={styles.select}
                 id="exercise"
                 value={exercise}
-                onChange={(e) => setExercise(e.target.value)}
+                onChange={(e) => selectExercise(e.target.value)}
               >
-                <option value="Squat">Squat</option>
-                <option value="Bench Press">Bench Press</option>
-                <option value="Deadlift">Deadlift</option>
-                <option value="Overhead Press">Overhead Press</option>
-                <option value="Barbell Row">Barbell Row</option>
-                <option value="Pull-ups">Pull-ups</option>
-                <option value="Incline Bench">Incline Bench</option>
+                {MUSCLE_GROUPS.map((g) => (
+                  <optgroup key={g} label={g}>
+                    {EXERCISES.filter((e) => e.group === g).map((e) => (
+                      <option key={e.name} value={e.name}>{e.name}</option>
+                    ))}
+                  </optgroup>
+                ))}
               </select>
             </div>
 
@@ -140,6 +160,7 @@ export default function WorkoutsPage() {
               <input
                 className={styles.input}
                 id="weight"
+                ref={weightRef}
                 type="number"
                 step="any"
                 min="0.5"
@@ -149,11 +170,7 @@ export default function WorkoutsPage() {
                 onChange={(e) => setWeight(e.target.value === "" ? "" : Number(e.target.value))}
                 required
               />
-              {exercise === "Pull-ups" && (
-                <span className={styles.dateText}>
-                  Enter your bodyweight plus any added weight.
-                </span>
-              )}
+              {weightHint && <span className={styles.dateText}>{weightHint}</span>}
             </div>
 
             <div className={styles.formGroup}>
@@ -197,40 +214,49 @@ export default function WorkoutsPage() {
           </form>
         </div>
 
-        {/* History panel */}
-        <div className={styles.historyCard}>
-          <h2 className={styles.cardTitle}>Recent Sets History</h2>
+        <div className={styles.sideColumn}>
+          <ExerciseLibrary
+            group={group}
+            selected={exercise}
+            onGroupChange={setGroup}
+            onSelect={logFromLibrary}
+          />
 
-          {loading ? (
-            <div style={{ textAlign: "center", color: "var(--text-muted)", padding: "20px" }}>Loading logs...</div>
-          ) : workouts.length > 0 ? (
-            <div className={styles.historyList}>
-              {workouts.map((w) => (
-                <div key={w.id} className={styles.workoutItem}>
-                  <div className={styles.workoutDetails}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <Dumbbell size={16} className={styles.accentValue} />
-                      <span className={styles.exerciseName}>{w.exercise_name}</span>
-                      <span className={styles.formBadge}>Form: {w.form_rating}/5</span>
+          {/* History panel */}
+          <div className={styles.historyCard}>
+            <h2 className={styles.cardTitle}>Recent Sets History</h2>
+
+            {loading ? (
+              <div style={{ textAlign: "center", color: "var(--text-muted)", padding: "20px" }}>Loading logs...</div>
+            ) : workouts.length > 0 ? (
+              <div className={styles.historyList}>
+                {workouts.map((w) => (
+                  <div key={w.id} className={styles.workoutItem}>
+                    <div className={styles.workoutDetails}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        <Dumbbell size={16} className={styles.accentValue} />
+                        <span className={styles.exerciseName}>{w.exercise_name}</span>
+                        <span className={styles.formBadge}>Form: {w.form_rating}/5</span>
+                      </div>
+                      <span className={styles.setMetrics + " mono-font"}>
+                        <span className={styles.accentValue}>{w.weight_kg}</span> kg ×{" "}
+                        <span className={styles.accentValue}>{w.reps}</span> reps (
+                        <span className={styles.accentValue}>{(w.weight_kg * w.reps).toFixed(0)}</span> kg volume)
+                      </span>
+                      <span className={styles.dateText}>{formatDate(w.timestamp)}</span>
                     </div>
-                    <span className={styles.setMetrics + " mono-font"}>
-                      <span className={styles.accentValue}>{w.weight_kg}</span> kg ×{" "}
-                      <span className={styles.accentValue}>{w.reps}</span> reps (
-                      <span className={styles.accentValue}>{(w.weight_kg * w.reps).toFixed(0)}</span> kg volume)
-                    </span>
-                    <span className={styles.dateText}>{formatDate(w.timestamp)}</span>
+                    <button className={styles.deleteBtn} aria-label={`Delete ${w.exercise_name} set`} onClick={() => handleDelete(w.id)}>
+                      <Trash2 size={16} />
+                    </button>
                   </div>
-                  <button className={styles.deleteBtn} aria-label={`Delete ${w.exercise_name} set`} onClick={() => handleDelete(w.id)}>
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className={styles.noLogs}>
-              No workouts logged yet. Use the form to log your first set!
-            </div>
-          )}
+                ))}
+              </div>
+            ) : (
+              <div className={styles.noLogs}>
+                No workouts logged yet. Use the form to log your first set!
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </div>

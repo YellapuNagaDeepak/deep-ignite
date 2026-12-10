@@ -6,6 +6,12 @@ import { api, errorMessage } from "../lib/api";
 import form from "../styles/workouts.module.css";
 import styles from "../styles/dietPlan.module.css";
 
+interface MealItem {
+  name: string;
+  grams: number;
+  pieces: number | null;
+}
+
 interface Plan {
   bmr: number;
   tdee: number;
@@ -14,7 +20,8 @@ interface Plan {
   carbs: number;
   fat: number;
   water_liters: number;
-  meal_plan: Record<string, string[]>;
+  meal_plan: Record<string, MealItem[]>;
+  meal_totals: { calories: number; protein: number; carbs: number; fat: number };
 }
 
 export default function DietPlan() {
@@ -148,15 +155,28 @@ export default function DietPlan() {
                 <div key={meal} className={styles.meal}>
                   <h3>{meal}</h3>
                   <ul>
-                    {foods.map((food) => <li key={food}>{food}</li>)}
+                    {foods.map((food) => (
+                      <li key={food.name}>
+                        <span>{food.name}</span>
+                        <span className={styles.grams}>
+                          {food.grams} g
+                          {food.pieces && ` (${food.pieces} ${food.pieces === 1 ? "egg" : "eggs"})`}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               ))}
             </div>
+            <p className={styles.totals}>
+              These meals add up to about <strong>{plan.meal_totals.calories} kcal</strong>:{" "}
+              {plan.meal_totals.protein} g protein, {plan.meal_totals.carbs} g carbs and{" "}
+              {plan.meal_totals.fat} g fat.
+            </p>
             <p className={styles.note}>
               Estimates based on your profile&apos;s weight, height and dietary
-              preference. Meals are ideas; adjust portions to hit your targets.
-              This is not medical advice.
+              preference. Weigh food as marked, cooked or dry, because the weight
+              changes with cooking. This is not medical advice.
             </p>
           </>
         ) : (

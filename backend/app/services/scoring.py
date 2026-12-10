@@ -24,11 +24,11 @@ def average_score(workouts: list[Workout], bodyweight: float | None) -> float:
 
 def level_for_score(score: float) -> str:
     if score >= 100:
-        return "Elite Lifter"
+        return "Supernova"
     if score >= 70:
-        return "Advanced"
+        return "Inferno"
     if score >= 40:
-        return "Intermediate"
+        return "Blaze"
     if score >= 15:
-        return "Intermediate Novice"
-    return "Novice"
+        return "Ember"
+    return "Spark"

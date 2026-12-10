@@ -158,6 +158,7 @@ def generate_diet_plan(
     tdee = calculate_tdee(bmr, payload.activity_level)
     calories = calculate_calories(tdee, payload.goal, payload.gender)
     protein, carbs, fat = calculate_macros(calories, weight, preference)
+    meals, totals = generate_meal_plan(payload.goal, preference, protein, carbs, fat)
 
     return DietPlanResponse(
         bmr=round(bmr, 1),
@@ -167,5 +168,6 @@ def generate_diet_plan(
         carbs=round(carbs, 1),
         fat=round(fat, 1),
         water_liters=calculate_water(weight),
-        meal_plan=generate_meal_plan(payload.goal, preference),
+        meal_plan=meals,
+        meal_totals=totals,
     )
