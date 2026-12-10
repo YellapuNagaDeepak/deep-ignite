@@ -1,0 +1,83 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.titleContainer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 16px;
+  align-items: baseline;
+}
+
+.title {
+  font-size: 1.25rem;
+  color: var(--text-bright);
+}
+
+.percentage {
+  font-size: 1.75rem;
+  color: var(--iron-orange);
+  font-weight: bold;
+}
+
+.svgWrapper {
+  width: 100%;
+  max-width: 450px;
+  height: auto;
+}
+
+.barbell {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.shaft {
+  fill: #6B7280;
+}
+
+.knurling {
+  fill: #4B5563;
+}
+
+.sleeve {
+  fill: #D1D5DB;
+}
+
+.collar {
+  fill: #9CA3AF;
+}
+
+.plate {
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+  transform-origin: center;
+}
+
+.plate:hover {
+  transform: scaleY(1.05) scaleX(1.1);
+  filter: brightness(1.2);
+  cursor: pointer;
+}
+
+.label {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.statsText {
+  color: var(--chalk-yellow);
+  font-weight: 600;
+}

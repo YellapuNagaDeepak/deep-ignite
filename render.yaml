@@ -1,0 +1,16 @@
+# Render Blueprint: one free web service that serves the API and the website.
+services:
+  - type: web
+    name: deep-ignite
+    runtime: docker
+    plan: free
+    region: singapore # can't be changed after creation; keep the database nearby
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      # Render asks for these when you create the Blueprint
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

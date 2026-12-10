@@ -1,0 +1,38 @@
+.mainContent {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+}
+
+.card {
+  composes: formCard from "./workouts.module.css";
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.row > * {
+  min-width: 0;
+}
+
+.success,
+.error {
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.success {
+  color: #34d399;
+  background-color: rgba(16, 185, 129, 0.1);
+}
+
+.error {
+  color: #f87171;
+  background-color: rgba(239, 68, 68, 0.1);
+}

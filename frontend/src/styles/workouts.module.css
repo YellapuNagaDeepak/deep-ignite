@@ -1,0 +1,200 @@
+.container {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--background);
+}
+
+.mainContent {
+  flex: 1;
+  width: 100%;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  min-width: 0;
+  align-content: start;
+}
+
+@media (min-width: 1024px) {
+  .mainContent {
+    grid-template-columns: 360px 1fr;
+  }
+}
+
+.pageTitle {
+  font-size: 2rem;
+  color: var(--text-bright);
+  grid-column: 1 / -1;
+}
+
+/* Logging Form Panel */
+.formCard {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  color: var(--text-bright);
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 12px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.input, .select {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-bright);
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input:focus, .select:focus {
+  border-color: var(--iron-orange);
+  box-shadow: 0 0 0 2px rgba(232, 73, 42, 0.15);
+}
+
+.button {
+  background-color: var(--iron-orange);
+  color: var(--text-bright);
+  font-weight: 600;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  margin-top: 8px;
+}
+
+.button:hover {
+  background-color: var(--iron-orange-hover);
+  transform: translateY(-1px);
+}
+
+/* History Logs Panel */
+.historyCard {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.workoutItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background-color: var(--background);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.workoutItem:hover {
+  border-color: var(--input-border);
+  transform: translateX(2px);
+}
+
+.workoutDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exerciseName {
+  font-weight: 600;
+  color: var(--text-bright);
+  font-size: 1rem;
+}
+
+.setMetrics {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.accentValue {
+  color: var(--chalk-yellow);
+  font-weight: 500;
+}
+
+.dateText {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.formBadge {
+  background-color: rgba(245, 208, 51, 0.1);
+  border: 1px solid rgba(245, 208, 51, 0.2);
+  color: var(--chalk-yellow);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.deleteBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.deleteBtn:hover {
+  color: #EF4444;
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+.noLogs {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px;
+  font-size: 0.9375rem;
+}

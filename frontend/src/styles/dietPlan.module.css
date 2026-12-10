@@ -1,0 +1,73 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1300px) {
+  .layout {
+    grid-template-columns: 320px 1fr;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  background: var(--background);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.statValue {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--chalk-yellow);
+}
+
+.statLabel {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.meals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.meal {
+  composes: stat;
+}
+
+.meal h3 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.meal ul {
+  margin-left: 18px;
+  line-height: 1.7;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.error {
+  color: #f87171;
+  background-color: rgba(239, 68, 68, 0.1);
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.error a {
+  color: var(--text-bright);
+}
