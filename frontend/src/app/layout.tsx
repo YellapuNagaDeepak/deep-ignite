@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Anton, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Barlow, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const anton = Anton({
-  variable: "--font-anton",
+const barlow = Barlow({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["700", "800", "900"],
 });
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -34,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${anton.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+        className={`${barlow.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
       >
         {children}
       </body>

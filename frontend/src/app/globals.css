@@ -28,9 +28,10 @@ html, body {
 }
 
 h1, h2, h3, h4, h5, h6, .display-font {
-  font-family: var(--font-anton), sans-serif;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   color: var(--text-bright);
 }
 

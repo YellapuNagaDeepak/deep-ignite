@@ -55,7 +55,8 @@ box-shadow:0 10px 30px rgba(255,90,40,.4);
 
 .logo{
 
-font-size:28px;
+font-size:24px;
+white-space:nowrap;
 
 font-weight:900;
 
