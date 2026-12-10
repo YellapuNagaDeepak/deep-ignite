@@ -19,8 +19,12 @@
   padding: 0;
 }
 
-html, body {
+/* Only on html: a body background would cover EmberBackground */
+html {
   background-color: var(--background);
+}
+
+html, body {
   color: var(--foreground);
   font-family: var(--font-ibm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;

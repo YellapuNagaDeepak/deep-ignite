@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Barlow, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import EmberBackground from "../components/EmberBackground";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -36,6 +37,7 @@ export default function RootLayout({
       <body
         className={`${barlow.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
       >
+        <EmberBackground />
         {children}
       </body>
     </html>
