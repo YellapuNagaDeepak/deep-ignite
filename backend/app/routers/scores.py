@@ -7,7 +7,7 @@ from sqlmodel import Session, select
 from app.database import get_session
 from app.models import User, Workout, utcnow
 from app.security import get_current_user
-from app.services.scoring import RECENT_SETS, average_score, level_for_score
+from app.services.scoring import LEVELS, RECENT_SETS, average_score, level_for_score
 
 router = APIRouter(prefix="/scores", tags=["Performance Scores"])
 
@@ -28,7 +28,8 @@ def get_current_score(
     return {
         "performance_score": score,
         "level": level_for_score(score),
-        "sets_evaluated": len(workouts)
+        "sets_evaluated": len(workouts),
+        "levels": [{"name": name, "min_score": min_score} for name, min_score in LEVELS],
     }
 
 

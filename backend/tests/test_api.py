@@ -143,6 +143,8 @@ def test_score_no_workouts(client: TestClient):
     response = client.get("/api/scores/current", headers=headers)
     assert response.status_code == 200
     assert response.json()["performance_score"] == 0.0
+    assert response.json()["level"] == "Spark"
+    assert response.json()["levels"][1] == {"name": "Ember", "min_score": 15}
 
 def test_score_with_workouts(client: TestClient):
     token = _create_user_and_get_token(client, "scorelifter")

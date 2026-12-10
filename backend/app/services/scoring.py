@@ -3,6 +3,9 @@ from app.models import Workout
 DEFAULT_BODYWEIGHT_KG = 75.0  # used when the profile has no weight
 RECENT_SETS = 10  # the performance score averages this many latest sets
 
+# Level and the score it starts at, lowest first
+LEVELS = [("Spark", 0), ("Ember", 15), ("Blaze", 40), ("Inferno", 70), ("Supernova", 100)]
+
 FORM_MULTIPLIERS = {5: 1.0, 4: 0.9, 3: 0.8, 2: 0.6, 1: 0.4}
 
 
@@ -23,12 +26,4 @@ def average_score(workouts: list[Workout], bodyweight: float | None) -> float:
 
 
 def level_for_score(score: float) -> str:
-    if score >= 100:
-        return "Supernova"
-    if score >= 70:
-        return "Inferno"
-    if score >= 40:
-        return "Blaze"
-    if score >= 15:
-        return "Ember"
-    return "Spark"
+    return [name for name, min_score in LEVELS if score >= min_score][-1]

@@ -379,13 +379,23 @@ padding:14px;
 }
 /* ---------------- Profile link ---------------- */
 
-a.profileCard{
-text-decoration:none;
+.profileCard{
+position:relative;
 transition:.3s;
 }
 
-a.profileCard:hover{
+.profileCard:hover{
 border-color:#ff5b2e;
+}
+
+.profileLink{
+position:absolute;
+inset:0;
+border-radius:inherit;
+}
+
+.profileCard .level{
+position:relative;
 }
 
 /* The pages are a sidebar + content row; stack them when the menu goes full width */

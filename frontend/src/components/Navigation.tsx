@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 
 import { api, clearToken, getToken, type UserProfile } from "../lib/api";
-import { FIRST_LEVEL, levelLabel } from "../lib/levels";
+import { FIRST_LEVEL } from "../lib/levels";
+import LevelBadge from "./LevelBadge";
 import styles from "../styles/navigation.module.css";
 
 export default function Navigation() {
@@ -126,7 +127,14 @@ export default function Navigation() {
       </div>
 
       <div className={styles.bottom}>
-        <Link href="/profile" className={styles.profileCard} title="Edit profile">
+        <div className={styles.profileCard}>
+          {/* Covers the whole card; the level badge sits above it */}
+          <Link
+            href="/profile"
+            className={styles.profileLink}
+            title="Edit profile"
+            aria-label="Edit profile"
+          />
           <div className={styles.avatar}>
             <User size={22} />
           </div>
@@ -136,11 +144,9 @@ export default function Navigation() {
               {profile?.username ?? "Profile"}
             </div>
 
-            <div className={styles.level}>
-              {levelLabel(level)}
-            </div>
+            <LevelBadge level={level} className={styles.level} />
           </div>
-        </Link>
+        </div>
 
         <button
           className={styles.logout}

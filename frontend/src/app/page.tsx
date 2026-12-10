@@ -4,12 +4,13 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import LevelBadge from "../components/LevelBadge";
 import Navigation from "../components/Navigation";
 import PlateVisual from "../components/PlateVisual";
 import PerformanceChart from "../components/PerformanceChart";
 
 import { api, errorMessage, getToken } from "../lib/api";
-import { FIRST_LEVEL, levelLabel } from "../lib/levels";
+import { FIRST_LEVEL } from "../lib/levels";
 import styles from "../styles/dashboard.module.css";
 
 import {
@@ -159,9 +160,10 @@ export default function Dashboard() {
   </span>
 
   <span className={styles.statSubtitle}>
-    <span className={styles.orangeText}>
-      {levelLabel(scoreInfo?.level ?? FIRST_LEVEL)}
-    </span>{" "}
+    <LevelBadge
+      level={scoreInfo?.level ?? FIRST_LEVEL}
+      className={`${styles.orangeText} ${styles.levelText}`}
+    />{" "}
     Athlete
   </span>
 </div>
@@ -277,12 +279,15 @@ export default function Dashboard() {
       <h3>🔥 Current Rank</h3>
 
       <h1>
-        {levelLabel(scoreInfo?.level ?? FIRST_LEVEL)}
+        <LevelBadge
+          level={scoreInfo?.level ?? FIRST_LEVEL}
+          className={styles.levelText}
+        />
       </h1>
 
       <p>
-        Keep training to unlock the next
-        performance tier.
+        Click your level to see all levels
+        and the scores they need.
       </p>
 
     </div>

@@ -1,0 +1,115 @@
+/* Each place that shows the badge styles its look through className */
+.badge {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.badge:hover {
+  filter: brightness(1.25);
+}
+
+.badge:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--chalk-yellow);
+  outline-offset: 2px;
+}
+
+.dialog {
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background-color: var(--card-bg);
+  color: var(--foreground);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+}
+
+.dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  line-height: 1.5;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close {
+  display: flex;
+  padding: 8px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--text-bright);
+}
+
+.score {
+  color: var(--chalk-yellow);
+  font-size: 1.2rem;
+}
+
+.levels {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: var(--background);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+}
+
+.current {
+  border-color: var(--iron-orange);
+  background-color: rgba(232, 73, 42, 0.15);
+}
+
+.name,
+.range {
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.you {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--iron-orange);
+  color: var(--text-bright);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.range {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
