@@ -64,6 +64,13 @@ chat replies in offline mode. The Diet Plan tab never needs a key.
 With a key set, chat messages are sent to that provider along with the user's
 weight, height, goals and weekly training volume.
 
+## Password reset emails
+
+"Forgot password" sends email through [Brevo](https://www.brevo.com). Set
+`BREVO_API_KEY` and `EMAIL_FROM` (a sender verified in Brevo), in `backend/.env`
+locally or under Environment in Render. Reset links last 30 minutes and work once.
+Resetting a password logs out every device.
+
 ## Performance score
 
 Each set scores `reps x (weight / bodyweight) x form multiplier x 10`. Your score

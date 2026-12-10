@@ -1,3 +1,4 @@
+import httpx
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -6,8 +7,10 @@ from sqlmodel.pool import StaticPool
 
 # Override DB with an in-memory SQLite for testing
 from app.config import Settings, settings
+from app import security
 from app.main import app
-from app.services import ai_client
+from app.routers import auth as auth_router
+from app.services import ai_client, email_client
 from app.static_site import StaticSite
 from app.services.diet_calculator import calculate_macros
 
@@ -336,3 +339,74 @@ def test_static_site(tmp_path):
     assert web.get("/nope").status_code == 404
     assert web.get("/nope").text == "not found page"
     assert web.get("/api/nope").json() == {"detail": "Not Found"}
+
+# ---- Password Reset Tests ----
+
+@pytest.fixture(name="outbox")
+def outbox_fixture(monkeypatch):
+    sent = []
+
+    def fake_post(url, *, headers, json, timeout):
+        sent.append(json)
+        return httpx.Response(201, json={"messageId": "1"})
+
+    monkeypatch.setattr(settings, "BREVO_API_KEY", "fake")
+    monkeypatch.setattr(settings, "EMAIL_FROM", "noreply@site.test")
+    monkeypatch.setattr(email_client.httpx, "post", fake_post)
+    auth_router._last_reset_email.clear()
+    return sent
+
+def _forgot(client: TestClient, email: str):
+    return client.post("/api/auth/forgot-password", json={"email": email})
+
+def _reset(client: TestClient, token: str, password: str = "brandnew123"):
+    return client.post("/api/auth/reset-password", json={"token": token, "password": password})
+
+def _token_from(email: dict) -> str:
+    return email["textContent"].split("https://site.test/reset-password#token=")[1].split()[0]
+
+def _login(client: TestClient, username: str, password: str) -> int:
+    return client.post("/api/auth/login", data={"username": username, "password": password}).status_code
+
+def test_password_reset(client: TestClient, outbox):
+    old_session = _auth(client, "forgetful")
+    assert _forgot(client, "Forgetful@ironlog.test").status_code == 200
+    assert outbox[0]["to"] == [{"email": "forgetful@ironlog.test"}]
+    token = _token_from(outbox[0])
+
+    assert _reset(client, token, "short").status_code == 422
+    assert _reset(client, token).status_code == 200
+    assert _login(client, "forgetful", "gympass123") == 401
+    assert _login(client, "forgetful", "brandnew123") == 200
+    # The link works once, and existing sessions are logged out
+    assert _reset(client, token, "another123").status_code == 400
+    assert client.get("/api/auth/me", headers=old_session).status_code == 401
+
+def test_forgot_password_does_not_reveal_accounts(client: TestClient, outbox):
+    _auth(client, "realuser")
+    known, unknown = _forgot(client, "realuser@ironlog.test"), _forgot(client, "nobody@ironlog.test")
+    assert (known.status_code, known.json()) == (unknown.status_code, unknown.json())
+    assert len(outbox) == 1
+
+def test_forgot_password_cooldown(client: TestClient, outbox):
+    _auth(client, "flooded")
+    for _ in range(3):
+        _forgot(client, "flooded@ironlog.test")
+    assert len(outbox) == 1
+
+def test_reset_and_access_tokens_are_not_interchangeable(client: TestClient, outbox):
+    headers = _auth(client, "mixup")
+    _forgot(client, "mixup@ironlog.test")
+    reset_token = _token_from(outbox[0])
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {reset_token}"}).status_code == 401
+    assert _reset(client, headers["Authorization"].removeprefix("Bearer ")).status_code == 400
+    assert _reset(client, "junk").status_code == 400
+
+def test_expired_reset_link(client: TestClient, outbox, monkeypatch):
+    monkeypatch.setattr(security, "RESET_TOKEN_MINUTES", -1)
+    _auth(client, "tooslow")
+    _forgot(client, "tooslow@ironlog.test")
+    assert _reset(client, _token_from(outbox[0])).status_code == 400
+
+def test_forgot_password_without_email_setup(client: TestClient):
+    assert _forgot(client, "anyone@ironlog.test").status_code == 503

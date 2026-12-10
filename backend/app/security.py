@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, status
@@ -19,15 +21,44 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
-    else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-    return encoded_jwt
+def _password_stamp(user: User) -> str:
+    """Changes with the password, so older tokens stop working."""
+    return hmac.new(
+        settings.SECRET_KEY.encode(), user.hashed_password.encode(), hashlib.sha256
+    ).hexdigest()[:32]
+
+def _encode(claims: dict, minutes: int) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+    return jwt.encode(
+        {**claims, "exp": expire}, settings.SECRET_KEY, algorithm=settings.ALGORITHM
+    )
+
+def create_access_token(user: User) -> str:
+    return _encode(
+        {"sub": user.username, "id": user.id, "stamp": _password_stamp(user)},
+        settings.ACCESS_TOKEN_EXPIRE_MINUTES,
+    )
+
+RESET_TOKEN_MINUTES = 30
+
+def create_reset_token(user: User) -> str:
+    # No "id" claim, so it can't be used as an access token
+    return _encode(
+        {"reset_id": user.id, "stamp": _password_stamp(user)}, RESET_TOKEN_MINUTES
+    )
+
+def get_user_for_reset(token: str, session: Session) -> User | None:
+    """The token's user, or None if it is invalid, expired or already used."""
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except JWTError:
+        return None
+    if payload.get("reset_id") is None:
+        return None
+    user = session.get(User, payload["reset_id"])
+    if user is None or not hmac.compare_digest(payload.get("stamp", ""), _password_stamp(user)):
+        return None
+    return user
 
 def get_current_user(
     token: str = Depends(oauth2_scheme), 
@@ -49,6 +80,6 @@ def get_current_user(
         raise credentials_exception
         
     user = session.get(User, token_data.user_id)
-    if user is None:
+    if user is None or not hmac.compare_digest(payload.get("stamp", ""), _password_stamp(user)):
         raise credentials_exception
     return user

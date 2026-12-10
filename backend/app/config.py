@@ -29,6 +29,19 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str | None = None
     ANTHROPIC_API_KEY: str | None = None
 
+    # Password reset emails, sent through Brevo. Both are needed.
+    BREVO_API_KEY: str | None = None
+    EMAIL_FROM: str | None = None  # a sender address verified in Brevo
+
+    # Where reset links point. Render sets RENDER_EXTERNAL_URL by itself.
+    SITE_URL: str | None = None
+    RENDER_EXTERNAL_URL: str | None = None
+
+    @property
+    def site_url(self) -> str:
+        url = self.SITE_URL or self.RENDER_EXTERNAL_URL or "http://localhost:3000"
+        return url.rstrip("/")
+
     @field_validator("DATABASE_URL")
     @classmethod
     def use_psycopg(cls, url: str) -> str:

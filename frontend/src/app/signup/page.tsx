@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dumbbell } from "lucide-react";
+import PasswordInput from "../../components/PasswordInput";
 import { api, errorMessage, getToken, setToken } from "../../lib/api";
 import { DIETARY_PREFERENCES, FITNESS_GOALS } from "../../lib/profileOptions";
 import styles from "../../styles/auth.module.css";
@@ -108,10 +109,9 @@ export default function SignupPage() {
             <label className={styles.label} htmlFor="password">
               Password *
             </label>
-            <input
-              className={styles.input}
+            <PasswordInput
               id="password"
-              type="password"
+              autoComplete="new-password"
               placeholder="At least 6 characters"
               minLength={6}
               maxLength={72}

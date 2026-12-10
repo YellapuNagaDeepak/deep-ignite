@@ -134,3 +134,57 @@
   border-radius: 6px;
   font-size: 0.875rem;
 }
+
+.error + .form {
+  margin-top: 20px;
+}
+
+.success {
+  background-color: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #34D399;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.forgotLink {
+  align-self: flex-end;
+  font-size: 0.875rem;
+  margin-top: -8px;
+}
+
+/* Password field with show/hide button */
+.passwordWrapper {
+  position: relative;
+}
+
+.passwordInput {
+  padding-right: 48px;
+}
+
+/* Edge adds its own reveal button */
+.passwordInput::-ms-reveal {
+  display: none;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  color: var(--text-bright);
+}

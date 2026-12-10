@@ -72,6 +72,13 @@ class UserLogin(SQLModel):
     username: str
     password: str
 
+class ForgotPasswordRequest(SQLModel):
+    email: Email
+
+class ResetPasswordRequest(SQLModel):
+    token: str
+    password: Password
+
 # ----------------- Workout Models -----------------
 
 class WorkoutBase(SQLModel):

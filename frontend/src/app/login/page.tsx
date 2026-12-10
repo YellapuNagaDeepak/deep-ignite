@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dumbbell } from "lucide-react";
+import PasswordInput from "../../components/PasswordInput";
 import { api, errorMessage, getToken, setToken } from "../../lib/api";
 import styles from "../../styles/auth.module.css";
 
@@ -74,16 +75,19 @@ export default function LoginPage() {
             <label className={styles.label} htmlFor="password">
               Password
             </label>
-            <input
-              className={styles.input}
+            <PasswordInput
               id="password"
-              type="password"
+              autoComplete="current-password"
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
+
+          <Link href="/forgot-password" className={`${styles.link} ${styles.forgotLink}`}>
+            Forgot password?
+          </Link>
 
           <button className={styles.button} type="submit" disabled={loading}>
             {loading ? "Logging in..." : "LOG IN"}

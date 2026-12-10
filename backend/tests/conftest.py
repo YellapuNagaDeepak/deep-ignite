@@ -6,5 +6,8 @@ os.environ.update({
     "DATABASE_URL": "sqlite://",
     "GEMINI_API_KEY": "",
     "ANTHROPIC_API_KEY": "",
+    "BREVO_API_KEY": "",
+    "EMAIL_FROM": "",
+    "SITE_URL": "https://site.test",
     "SHOW_DEMO_USERS": "true",
 })

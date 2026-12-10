@@ -1,10 +1,30 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import time
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 
 from app.database import get_session
-from app.models import User, UserCreate, UserRead, UserUpdate, Token
-from app.security import get_password_hash, verify_password, create_access_token, get_current_user
+from app.config import settings
+from app.models import (
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
+    Token,
+    User,
+    UserCreate,
+    UserRead,
+    UserUpdate,
+)
+from app.security import (
+    RESET_TOKEN_MINUTES,
+    create_access_token,
+    create_reset_token,
+    get_current_user,
+    get_password_hash,
+    get_user_for_reset,
+    verify_password,
+)
+from app.services import email_client
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -43,7 +63,7 @@ def signup(user_data: UserCreate, session: Session = Depends(get_session)):
     session.refresh(db_user)
     
     # Generate access token
-    access_token = create_access_token(data={"sub": db_user.username, "id": db_user.id})
+    access_token = create_access_token(db_user)
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.post("/login", response_model=Token)
@@ -59,8 +79,55 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
         
-    access_token = create_access_token(data={"sub": user.username, "id": user.id})
+    access_token = create_access_token(user)
     return {"access_token": access_token, "token_type": "bearer"}
+
+# When each user was last emailed, so nobody's inbox can be flooded
+RESET_COOLDOWN_SECONDS = 120
+_last_reset_email: dict[int, float] = {}
+
+@router.post("/forgot-password")
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    session: Session = Depends(get_session)
+):
+    if not email_client.is_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password reset emails aren't set up on this site yet."
+        )
+
+    users = session.exec(
+        select(User).where(func.lower(User.email) == payload.email.lower())
+    ).all()
+    for user in users:
+        now = time.monotonic()
+        last = _last_reset_email.get(user.id)
+        if last is not None and now - last < RESET_COOLDOWN_SECONDS:
+            continue
+        _last_reset_email[user.id] = now
+        # After "#", so the token never reaches server logs
+        link = f"{settings.site_url}/reset-password#token={create_reset_token(user)}"
+        background_tasks.add_task(
+            email_client.send_password_reset, user.email, user.username, link, RESET_TOKEN_MINUTES
+        )
+
+    # The same answer either way, so this can't reveal who has an account
+    return {"message": "If that email has an account, a reset link is on its way."}
+
+@router.post("/reset-password")
+def reset_password(payload: ResetPasswordRequest, session: Session = Depends(get_session)):
+    user = get_user_for_reset(payload.token, session)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This reset link is invalid or has expired. Please request a new one."
+        )
+    user.hashed_password = get_password_hash(payload.password)
+    session.add(user)
+    session.commit()
+    return {"message": "Password updated. You can log in now."}
 
 @router.get("/me", response_model=UserRead)
 def read_current_user(current_user: User = Depends(get_current_user)):
